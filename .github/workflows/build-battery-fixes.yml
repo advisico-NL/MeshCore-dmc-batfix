@@ -10,9 +10,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
 
@@ -35,7 +35,7 @@ jobs:
           python3 bin/uf2conv/uf2conv.py .pio/build/SenseCap_Solar_repeater/firmware.hex -c -o .pio/build/SenseCap_Solar_repeater/firmware.uf2 -f 0xADA52840
 
       - name: Upload firmware artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: meshcore-battery-fix-repeater-firmwares
           path: |
