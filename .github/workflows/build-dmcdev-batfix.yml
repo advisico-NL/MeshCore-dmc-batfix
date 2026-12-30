@@ -1,0 +1,50 @@
+name: Build dmc-dev battery-fix repeaters (RAK4631, RAK3401, SenseCap)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - dmc-dev
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install PlatformIO
+        run: pip install platformio
+
+      - name: Build RAK4631 repeater
+        run: pio run -e RAK_4631_repeater
+
+      - name: Build RAK3401 repeater
+        run: pio run -e RAK_3401_repeater
+
+      - name: Build SenseCap Solar repeater
+        run: pio run -e SenseCap_Solar_repeater
+
+      - name: Build SenseCap Solar repeater (covert, no LED heartbeat)
+        run: pio run -e SenseCap_Solar_repeater_covert
+
+      - name: Convert nRF52 firmware to UF2
+        run: |
+          python3 bin/uf2conv/uf2conv.py .pio/build/RAK_4631_repeater/firmware.hex -c -o .pio/build/RAK_4631_repeater/firmware.uf2 -f 0xADA52840
+          python3 bin/uf2conv/uf2conv.py .pio/build/RAK_3401_repeater/firmware.hex -c -o .pio/build/RAK_3401_repeater/firmware.uf2 -f 0xADA52840
+          python3 bin/uf2conv/uf2conv.py .pio/build/SenseCap_Solar_repeater/firmware.hex -c -o .pio/build/SenseCap_Solar_repeater/firmware.uf2 -f 0xADA52840
+          python3 bin/uf2conv/uf2conv.py .pio/build/SenseCap_Solar_repeater_covert/firmware.hex -c -o .pio/build/SenseCap_Solar_repeater_covert/firmware.uf2 -f 0xADA52840
+
+      - name: Upload firmware artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: meshcore-dmcdev-batfix-repeater-firmwares
+          path: |
+            .pio/build/RAK_4631_repeater/firmware.*
+            .pio/build/RAK_3401_repeater/firmware.*
+            .pio/build/SenseCap_Solar_repeater/firmware.*
+            .pio/build/SenseCap_Solar_repeater_covert/firmware.*
+          if-no-files-found: error
